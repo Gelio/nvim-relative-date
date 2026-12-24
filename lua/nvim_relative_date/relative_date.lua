@@ -14,8 +14,9 @@ local weekdays = {
 
 ---@param current_date osdate
 ---@param target_date osdate
+---@param week_start nvim_relative_date.WeekStart | nil Defaults to "monday"
 ---@return string | nil
-function M.get_relative_date(current_date, target_date)
+function M.get_relative_date(current_date, target_date, week_start)
 	if math.abs(current_date.year - target_date.year) > 1 then
 		-- Relative dates are meaningful when there is at most 1 year difference
 		-- (when both dates are close to the year boundary).
@@ -41,10 +42,10 @@ function M.get_relative_date(current_date, target_date)
 		return "yesterday"
 	end
 
-	-- NOTE: weeks start on Monday, so Sunday (wday=1) is the last day of the week
-	local days_since_monday = (current_date.wday + 5) % 7
-	local current_monday_yday = current_yday - days_since_monday
-	local week_offset = math.floor((target_yday - current_monday_yday) / 7)
+	local first_wday = week_start == "sunday" and 1 or 2
+	local days_since_week_start = (current_date.wday - first_wday) % 7
+	local current_week_start_yday = current_yday - days_since_week_start
+	local week_offset = math.floor((target_yday - current_week_start_yday) / 7)
 
 	if week_offset == -1 then
 		return "last " .. weekdays[target_date.wday]

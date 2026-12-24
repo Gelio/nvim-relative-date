@@ -17,7 +17,8 @@ With nvim-relative-date:
 ## Detected relative dates
 
 - today, yesterday, tomorrow
-- days of last week, this week, next week (weeks start on Monday)
+- days of last week, this week, next week (see
+  [`week_start`](#configuration-optional))
 
 Only ISO dates (`YYYY-MM-DD`) are detected.
 
@@ -82,6 +83,15 @@ The `setup()` method accepts the following configuration options:
   of this function determines if the plugin should attach to that buffer.
 
   Default: accepts all normal buffers (with an empty `buftype`)
+
+- `week_start` (`"auto" | "monday" | "sunday"`) - first day of the week. It
+  determines which days belong to the last, this, and next week.
+
+  `"auto"` uses the territory of the current locale (`:echo v:lc_time`). For
+  example, weeks start on Sunday for `en_US` and on Monday for `en_GB`. When the
+  territory is unknown (like in the `C` locale), weeks start on Monday.
+
+  Default: `"auto"`
 
 For example, to also use the plugin in text files, except for large ones:
 
