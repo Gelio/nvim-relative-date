@@ -135,11 +135,9 @@ describe("buffer lifecycle", function()
 		vim.api.nvim_buf_set_lines(bufnr, 0, -1, true, { "2023-10-20 2023-10-21" })
 		vim.cmd.doautocmd("TextChanged")
 
-		expect.equality(
-			true,
-			vim.wait(1000, function()
-				return count_labels(bufnr) == 2
-			end)
-		)
+		vim.wait(1000, function()
+			return count_labels(bufnr) == 2
+		end)
+		expect.equality(2, count_labels(bufnr))
 	end)
 end)

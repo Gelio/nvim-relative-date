@@ -65,6 +65,6 @@ describe("week_start option", function()
 		local ok, message = pcall(nvim_relative_date.setup, { week_start = "tuesday" })
 
 		expect.equality(false, ok)
-		expect.no_equality(nil, message:find('invalid week_start: "tuesday"', 1, true))
+		expect.equality(true, vim.startswith(message, 'nvim-relative-date: invalid week_start: "tuesday"'))
 	end)
 end)
