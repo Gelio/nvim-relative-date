@@ -5,11 +5,33 @@ local relative_date_common = require("nvim_relative_date.common")
 
 local namespace_id = vim.api.nvim_create_namespace("nvim_relative_date")
 
-local iso_date_pattern = "(%d%d%d%d)%-(%d%d)%-(%d%d)"
+-- NOTE: the frontiers (`%f`) prevent matching a part of a longer number
+local iso_date_pattern = "%f[%d](%d%d%d%d)%-(%d%d)%-(%d%d)%f[%D]"
 
 -- Name of a buffer-scoped variable, that, when set, means the plugin
 -- is attached to that buffer.
 local buf_scoped_attached_variable_name = "nvim_relative_date_attached"
+
+---@param year_str string
+---@param month_str string
+---@param day_str string
+---@return osdate | nil date `nil` when there is no such date (e.g. February 30th)
+local function parse_date(year_str, month_str, day_str)
+	local month, day = tonumber(month_str), tonumber(day_str)
+
+	local time = os.time({ year = tonumber(year_str), month = month, day = day })
+	if time == nil then
+		return nil
+	end
+
+	-- NOTE: `os.time` normalizes invalid dates (February 30th -> March 1st)
+	local date = os.date("*t", time) --[[@as osdate]]
+	if date.month ~= month or date.day ~= day then
+		return nil
+	end
+
+	return date
+end
 
 ---@param bufnr integer
 ---@param start_line integer 1-based, inclusive
@@ -20,6 +42,10 @@ function M.show_relative_dates_in_line_range(bufnr, start_line, end_line, highli
 	vim.api.nvim_buf_clear_namespace(bufnr, namespace_id, start_line - 1, end_line)
 
 	local visible_buffer_lines = vim.api.nvim_buf_get_lines(bufnr, start_line - 1, end_line, true)
+
+	-- The same dates tend to repeat, and parsing them is the most expensive part.
+	---@type table<string, string | false> ISO date -> relative date
+	local relative_date_cache = {}
 
 	for line_index, line in ipairs(visible_buffer_lines) do
 		local match_start_index = 1
@@ -32,13 +58,19 @@ function M.show_relative_dates_in_line_range(bufnr, start_line, end_line, highli
 				break
 			end
 
-			match_start_index = start_column + 1
+			match_start_index = end_column + 1
 
-			local target_date = os.date("*t", os.time({ year = year_str, month = month_str, day = day_str })) --[[@as osdate]]
+			local iso_date = line:sub(start_column, end_column)
+			local target_relative_date = relative_date_cache[iso_date]
+			if target_relative_date == nil then
+				local target_date = parse_date(year_str, month_str, day_str)
+				target_relative_date = target_date ~= nil
+						and relative_date.get_relative_date(current_osdate, target_date)
+					or false
+				relative_date_cache[iso_date] = target_relative_date
+			end
 
-			local target_relative_date = relative_date.get_relative_date(current_osdate, target_date)
-
-			if target_relative_date ~= nil then
+			if target_relative_date then
 				-- 0-based
 				local line_nr = (start_line - 1) + (line_index - 1)
 				vim.api.nvim_buf_set_extmark(bufnr, namespace_id, line_nr, end_column, {
