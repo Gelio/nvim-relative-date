@@ -8,11 +8,20 @@ local M = {}
 ---
 ---@param callback fun(...: unknown[]): unknown
 ---@param duration_ms integer Number of milliseconds after which to call the `callback`
+---@return fun(...: unknown[]): nil debounced
+---@return fun(): nil cancel Stops the timer, if there is one
 function M.debounce(callback, duration_ms)
 	local latest_args = nil
 	local timer = nil
 
-	return function(...)
+	local function close_timer()
+		if timer ~= nil then
+			vim.uv.close(timer)
+			timer = nil
+		end
+	end
+
+	local function debounced(...)
 		latest_args = { ... }
 
 		if timer ~= nil then
@@ -22,11 +31,12 @@ function M.debounce(callback, duration_ms)
 		end
 
 		vim.uv.timer_start(timer, duration_ms, 0, function()
-			vim.uv.close(timer)
-			timer = nil
+			close_timer()
 			vim.schedule_wrap(callback)(unpack(latest_args))
 		end)
 	end
+
+	return debounced, close_timer
 end
 
 return M

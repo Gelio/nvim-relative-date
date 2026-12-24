@@ -60,6 +60,13 @@ end
 
 ---@param opts nvim_relative_date.AttachBufferOpts
 function M.attach(opts)
+	-- NOTE: the buffer may already be attached, for example when `:edit`
+	-- reloads the file and triggers `FileType` again
+	vim.api.nvim_clear_autocmds({
+		group = relative_date_common.augroup,
+		buffer = opts.bufnr,
+	})
+
 	vim.b[opts.bufnr][buf_scoped_attached_variable_name] = true
 	opts.invalidate_buffer(opts.bufnr)
 
