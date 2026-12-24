@@ -93,6 +93,16 @@ local function resolve_bufnr(bufnr)
 	return bufnr == 0 and vim.api.nvim_get_current_buf() or bufnr
 end
 
+local function update_attached_buffers()
+	for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+		-- NOTE: does nothing for buffers that are not attached or not visible
+		show_relative_dates(bufnr)
+	end
+end
+
+---@type (fun(): nil) | nil
+local stop_watching_date = nil
+
 local function create_user_commands()
 	vim.api.nvim_create_user_command("RelativeDateAttach", function()
 		M.attach_buffer(vim.api.nvim_get_current_buf())
@@ -126,6 +136,11 @@ function M.setup(config)
 			end
 		end,
 	})
+
+	if stop_watching_date ~= nil then
+		stop_watching_date()
+	end
+	stop_watching_date = timers.on_date_change(update_attached_buffers)
 
 	create_user_commands()
 end
