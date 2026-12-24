@@ -1,3 +1,4 @@
+local expect = require("mini.test").expect
 local clock = require("test.clock")
 local extmarks_utils = require("test.nvim_relative_date.relative_date_extmarks_utils")
 local nvim_relative_date = require("nvim_relative_date")
@@ -55,28 +56,28 @@ describe("buffer lifecycle", function()
 
 	it("attaches, detaches and toggles using the Ex commands", function()
 		vim.cmd("RelativeDateAttach")
-		assert.is_true(relative_date_buffer.is_attached(bufnr))
-		assert.are.equal(1, count_labels(bufnr))
+		expect.equality(true, relative_date_buffer.is_attached(bufnr))
+		expect.equality(1, count_labels(bufnr))
 
 		vim.cmd("RelativeDateDetach")
-		assert.is_false(relative_date_buffer.is_attached(bufnr))
-		assert.are.equal(0, count_labels(bufnr))
-		assert.are.equal(0, count_autocmds(bufnr))
+		expect.equality(false, relative_date_buffer.is_attached(bufnr))
+		expect.equality(0, count_labels(bufnr))
+		expect.equality(0, count_autocmds(bufnr))
 
 		vim.cmd("RelativeDateToggle")
-		assert.is_true(relative_date_buffer.is_attached(bufnr))
-		assert.are.equal(1, count_labels(bufnr))
+		expect.equality(true, relative_date_buffer.is_attached(bufnr))
+		expect.equality(1, count_labels(bufnr))
 
 		vim.cmd("RelativeDateToggle")
-		assert.is_false(relative_date_buffer.is_attached(bufnr))
-		assert.are.equal(0, count_labels(bufnr))
+		expect.equality(false, relative_date_buffer.is_attached(bufnr))
+		expect.equality(0, count_labels(bufnr))
 	end)
 
 	it("does not attach to special buffers by default", function()
 		vim.bo[bufnr].buftype = "nofile"
 		vim.bo[bufnr].filetype = "markdown"
 
-		assert.is_false(relative_date_buffer.is_attached(bufnr))
+		expect.equality(false, relative_date_buffer.is_attached(bufnr))
 	end)
 
 	it("does not duplicate autocmds when attached more than once", function()
@@ -88,16 +89,16 @@ describe("buffer lifecycle", function()
 		vim.bo[bufnr].filetype = "markdown"
 		vim.bo[bufnr].filetype = "markdown"
 
-		assert.are.equal(autocmds_count, count_autocmds(bufnr))
+		expect.equality(autocmds_count, count_autocmds(bufnr))
 	end)
 
 	it("treats buffer 0 as the current buffer", function()
 		nvim_relative_date.attach_buffer(0)
-		assert.is_true(relative_date_buffer.is_attached(bufnr))
-		assert.are.equal(1, count_labels(bufnr))
+		expect.equality(true, relative_date_buffer.is_attached(bufnr))
+		expect.equality(1, count_labels(bufnr))
 
 		nvim_relative_date.toggle_buffer(0)
-		assert.is_false(relative_date_buffer.is_attached(bufnr))
+		expect.equality(false, relative_date_buffer.is_attached(bufnr))
 	end)
 
 	it("stops the pending update when detaching", function()
@@ -105,13 +106,13 @@ describe("buffer lifecycle", function()
 
 		nvim_relative_date.attach_buffer(bufnr)
 		vim.cmd.doautocmd("TextChanged")
-		assert.are.equal(timers_count + 1, count_open_timers())
+		expect.equality(timers_count + 1, count_open_timers())
 
 		nvim_relative_date.detach_buffer(bufnr)
-		assert.are.equal(timers_count, count_open_timers())
+		expect.equality(timers_count, count_open_timers())
 
 		vim.wait(60)
-		assert.are.equal(0, count_labels(bufnr))
+		expect.equality(0, count_labels(bufnr))
 	end)
 
 	it("stops the pending update when the buffer is wiped out", function()
@@ -121,7 +122,7 @@ describe("buffer lifecycle", function()
 		vim.cmd.doautocmd("TextChanged")
 		vim.api.nvim_buf_delete(bufnr, { force = true })
 
-		assert.are.equal(timers_count, count_open_timers())
+		expect.equality(timers_count, count_open_timers())
 	end)
 
 	it("uses the new debounce_ms after calling setup again", function()
@@ -134,8 +135,11 @@ describe("buffer lifecycle", function()
 		vim.api.nvim_buf_set_lines(bufnr, 0, -1, true, { "2023-10-20 2023-10-21" })
 		vim.cmd.doautocmd("TextChanged")
 
-		assert.is_true(vim.wait(1000, function()
-			return count_labels(bufnr) == 2
-		end))
+		expect.equality(
+			true,
+			vim.wait(1000, function()
+				return count_labels(bufnr) == 2
+			end)
+		)
 	end)
 end)

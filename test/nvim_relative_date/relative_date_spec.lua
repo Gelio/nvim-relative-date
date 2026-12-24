@@ -1,3 +1,4 @@
+local expect = require("mini.test").expect
 local relative_date = require("nvim_relative_date.relative_date")
 
 describe("get_relative_date", function()
@@ -7,53 +8,53 @@ describe("get_relative_date", function()
 		it("matches last Friday", function()
 			local target_date = os.date("*t", os.time({ year = 2023, month = 10, day = 13 }))
 
-			assert.are.equal("last Friday", relative_date.get_relative_date(current_date, target_date))
+			expect.equality("last Friday", relative_date.get_relative_date(current_date, target_date))
 		end)
 
 		it("matches next Sunday", function()
 			local target_date = os.date("*t", os.time({ year = 2023, month = 10, day = 29 }))
 
-			assert.are.equal("next Sunday", relative_date.get_relative_date(current_date, target_date))
+			expect.equality("next Sunday", relative_date.get_relative_date(current_date, target_date))
 		end)
 
 		it("matches Sunday", function()
 			local target_date = os.date("*t", os.time({ year = 2023, month = 10, day = 22 }))
 
-			assert.are.equal("Sunday", relative_date.get_relative_date(current_date, target_date))
+			expect.equality("Sunday", relative_date.get_relative_date(current_date, target_date))
 		end)
 
 		it("matches last Sunday", function()
 			local target_date = os.date("*t", os.time({ year = 2023, month = 10, day = 15 }))
 
-			assert.are.equal("last Sunday", relative_date.get_relative_date(current_date, target_date))
+			expect.equality("last Sunday", relative_date.get_relative_date(current_date, target_date))
 		end)
 
 		it("matches Monday", function()
 			local target_date = os.date("*t", os.time({ year = 2023, month = 10, day = 16 }))
 
-			assert.are.equal("Monday", relative_date.get_relative_date(current_date, target_date))
+			expect.equality("Monday", relative_date.get_relative_date(current_date, target_date))
 		end)
 
 		it("matches today", function()
-			assert.are.equal("today", relative_date.get_relative_date(current_date, current_date))
+			expect.equality("today", relative_date.get_relative_date(current_date, current_date))
 		end)
 
 		it("matches tomorrow", function()
 			local target_date = os.date("*t", os.time({ year = 2023, month = 10, day = 21 }))
 
-			assert.are.equal("tomorrow", relative_date.get_relative_date(current_date, target_date))
+			expect.equality("tomorrow", relative_date.get_relative_date(current_date, target_date))
 		end)
 
 		it("matches yesterday", function()
 			local target_date = os.date("*t", os.time({ year = 2023, month = 10, day = 19 }))
 
-			assert.are.equal("yesterday", relative_date.get_relative_date(current_date, target_date))
+			expect.equality("yesterday", relative_date.get_relative_date(current_date, target_date))
 		end)
 
 		it("does not match same date next year", function()
 			local target_date = os.date("*t", os.time({ year = 2024, month = 10, day = 20 }))
 
-			assert.are.equal(nil, relative_date.get_relative_date(current_date, target_date))
+			expect.equality(nil, relative_date.get_relative_date(current_date, target_date))
 		end)
 	end)
 
@@ -63,43 +64,43 @@ describe("get_relative_date", function()
 		it("matches last Friday", function()
 			local target_date = os.date("*t", os.time({ year = 2023, month = 12, day = 22 }))
 
-			assert.are.equal("last Friday", relative_date.get_relative_date(current_date, target_date))
+			expect.equality("last Friday", relative_date.get_relative_date(current_date, target_date))
 		end)
 
 		it("matches next Sunday", function()
 			local target_date = os.date("*t", os.time({ year = 2024, month = 1, day = 7 }))
 
-			assert.are.equal("next Sunday", relative_date.get_relative_date(current_date, target_date))
+			expect.equality("next Sunday", relative_date.get_relative_date(current_date, target_date))
 		end)
 
 		it("matches last Sunday", function()
 			local target_date = os.date("*t", os.time({ year = 2023, month = 12, day = 24 }))
 
-			assert.are.equal("last Sunday", relative_date.get_relative_date(current_date, target_date))
+			expect.equality("last Sunday", relative_date.get_relative_date(current_date, target_date))
 		end)
 
 		it("matches Monday", function()
 			local target_date = os.date("*t", os.time({ year = 2023, month = 12, day = 25 }))
 
-			assert.are.equal("Monday", relative_date.get_relative_date(current_date, target_date))
+			expect.equality("Monday", relative_date.get_relative_date(current_date, target_date))
 		end)
 
 		it("matches next Monday", function()
 			local target_date = os.date("*t", os.time({ year = 2024, month = 1, day = 1 }))
 
-			assert.are.equal("next Monday", relative_date.get_relative_date(current_date, target_date))
+			expect.equality("next Monday", relative_date.get_relative_date(current_date, target_date))
 		end)
 
 		it("matches tomorrow", function()
 			local target_date = os.date("*t", os.time({ year = 2023, month = 12, day = 31 }))
 
-			assert.are.equal("tomorrow", relative_date.get_relative_date(current_date, target_date))
+			expect.equality("tomorrow", relative_date.get_relative_date(current_date, target_date))
 		end)
 
 		it("matches yesterday", function()
 			local target_date = os.date("*t", os.time({ year = 2023, month = 12, day = 29 }))
 
-			assert.are.equal("yesterday", relative_date.get_relative_date(current_date, target_date))
+			expect.equality("yesterday", relative_date.get_relative_date(current_date, target_date))
 		end)
 	end)
 
@@ -128,7 +129,7 @@ describe("get_relative_date", function()
 	describe("uses weeks that start on Monday by default", function()
 		it("when current date is Monday", function()
 			-- stylua: ignore
-			assert.are.same({
+			expect.equality({
 				"-",
 				"last Monday", "last Tuesday", "last Wednesday", "last Thursday", "last Friday", "last Saturday", "yesterday",
 				"today", "tomorrow", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday",
@@ -139,7 +140,7 @@ describe("get_relative_date", function()
 
 		it("when current date is Friday", function()
 			-- stylua: ignore
-			assert.are.same({
+			expect.equality({
 				"-",
 				"last Monday", "last Tuesday", "last Wednesday", "last Thursday", "last Friday", "last Saturday", "last Sunday",
 				"Monday", "Tuesday", "Wednesday", "yesterday", "today", "tomorrow", "Sunday",
@@ -150,7 +151,7 @@ describe("get_relative_date", function()
 
 		it("when current date is Sunday", function()
 			-- stylua: ignore
-			assert.are.same({
+			expect.equality({
 				"-",
 				"last Monday", "last Tuesday", "last Wednesday", "last Thursday", "last Friday", "last Saturday", "last Sunday",
 				"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "yesterday", "today",
@@ -163,7 +164,7 @@ describe("get_relative_date", function()
 	describe("uses weeks that start on Sunday", function()
 		it("when current date is Sunday", function()
 			-- stylua: ignore
-			assert.are.same({
+			expect.equality({
 				"-",
 				"last Sunday", "last Monday", "last Tuesday", "last Wednesday", "last Thursday", "last Friday", "yesterday",
 				"today", "tomorrow", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
@@ -174,7 +175,7 @@ describe("get_relative_date", function()
 
 		it("when current date is Saturday", function()
 			-- stylua: ignore
-			assert.are.same({
+			expect.equality({
 				"-",
 				"last Sunday", "last Monday", "last Tuesday", "last Wednesday", "last Thursday", "last Friday", "last Saturday",
 				"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "yesterday", "today",
@@ -186,16 +187,21 @@ describe("get_relative_date", function()
 
 	it("never uses the same relative date for two different dates", function()
 		-- NOTE: includes year boundaries and a leap year
+		local duplicates = {}
 		for _, week_start in ipairs({ "monday", "sunday" }) do
 			for day = 1, 3 * 365 do
 				local current_date = get_osdate(2023, 1, day)
 				local seen = {}
 				for _, label in ipairs(get_relative_dates(current_date, -21, 21, week_start)) do
-					assert.is_true(label == "-" or not seen[label], label)
+					if label ~= "-" and seen[label] then
+						table.insert(duplicates, string.format("%s on day %d", label, day))
+					end
 					seen[label] = true
 				end
 			end
 		end
+
+		expect.equality({}, duplicates)
 	end)
 
 	describe("around DST changes", function()
@@ -222,7 +228,7 @@ describe("get_relative_date", function()
 							os.time({ year = date[1], month = date[2], day = date[3] + offset, hour = hour, min = 30 })
 						) --[[@as osdate]]
 
-						assert.are.same({ "yesterday", "today", "tomorrow" }, get_relative_dates(current_date, -1, 1))
+						expect.equality({ "yesterday", "today", "tomorrow" }, get_relative_dates(current_date, -1, 1))
 					end
 				end
 			end)

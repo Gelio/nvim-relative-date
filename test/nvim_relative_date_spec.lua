@@ -1,8 +1,7 @@
+local expect = require("mini.test").expect
 local extmarks_utils = require("test.nvim_relative_date.relative_date_extmarks_utils")
 local nvim_relative_date = require("nvim_relative_date")
 local clock = require("test.clock")
-local async_util = require("plenary.async.util")
-local async_tests = require("plenary.async.tests")
 
 local test_text = [[
 Hello, today is 2023-10-20 and I am working
@@ -23,7 +22,7 @@ end
 
 local function sleep_through_debounce()
 	-- NOTE: the timer callback only schedules the update, so leave some leeway
-	async_util.sleep(debounce_ms + 50)
+	vim.wait(debounce_ms + 50)
 end
 
 describe("nvim_relative_date", function()
@@ -36,7 +35,7 @@ describe("nvim_relative_date", function()
 	end)
 
 	describe("updates extmarks after a delay", function()
-		async_tests.it("when modifying the buffer", function()
+		it("when modifying the buffer", function()
 			setup_plugin()
 
 			local bufnr = vim.api.nvim_create_buf(true, false)
@@ -45,21 +44,21 @@ describe("nvim_relative_date", function()
 			vim.api.nvim_win_set_buf(0, bufnr)
 			vim.api.nvim_win_set_height(0, 10)
 
-			assert.are.equal(0, #extmarks_utils.get_all_extmarks(bufnr))
+			expect.equality(0, #extmarks_utils.get_all_extmarks(bufnr))
 
 			local lines, expected_extmarks = extmarks_utils.parse_test_text(test_text)
 
 			vim.api.nvim_buf_set_lines(bufnr, 0, -1, true, lines)
 			vim.cmd.doautocmd("TextChanged")
 
-			assert.are.equal(0, #extmarks_utils.get_all_extmarks(bufnr))
+			expect.equality(0, #extmarks_utils.get_all_extmarks(bufnr))
 
 			sleep_through_debounce()
 
 			extmarks_utils.expect_extmarks_to_match(expected_extmarks, extmarks_utils.get_all_extmarks(bufnr))
 		end)
 
-		async_tests.it("when scrolling", function()
+		it("when scrolling", function()
 			setup_plugin()
 
 			local bufnr = vim.api.nvim_create_buf(true, false)
@@ -68,14 +67,14 @@ describe("nvim_relative_date", function()
 			vim.api.nvim_win_set_buf(0, bufnr)
 			vim.api.nvim_win_set_height(0, 1)
 
-			assert.are.equal(0, #extmarks_utils.get_all_extmarks(bufnr))
+			expect.equality(0, #extmarks_utils.get_all_extmarks(bufnr))
 
 			local lines, expected_extmarks = extmarks_utils.parse_test_text(test_text)
 
 			vim.api.nvim_buf_set_lines(bufnr, 0, -1, true, lines)
 			vim.cmd.doautocmd("WinScrolled")
 
-			assert.are.equal(0, #extmarks_utils.get_all_extmarks(bufnr))
+			expect.equality(0, #extmarks_utils.get_all_extmarks(bufnr))
 
 			sleep_through_debounce()
 
@@ -94,7 +93,7 @@ describe("nvim_relative_date", function()
 		end)
 	end)
 
-	async_tests.it("only updates the buffers that were changed", function()
+	it("only updates the buffers that were changed", function()
 		setup_plugin()
 
 		local js_bufnr = vim.api.nvim_create_buf(true, false)
@@ -122,9 +121,9 @@ describe("nvim_relative_date", function()
 		sleep_through_debounce()
 
 		-- NOTE: js buffers are not attached automatically
-		assert.are.equal(0, #extmarks_utils.get_all_extmarks(js_bufnr))
+		expect.equality(0, #extmarks_utils.get_all_extmarks(js_bufnr))
 		-- NOTE: markdown buffer has not been changed yet
-		assert.are.equal(0, #extmarks_utils.get_all_extmarks(markdown_bufnr))
+		expect.equality(0, #extmarks_utils.get_all_extmarks(markdown_bufnr))
 
 		-- PART: dates are detected in the markdown buffer
 		vim.api.nvim_set_current_win(markdown_winid)
@@ -134,7 +133,7 @@ describe("nvim_relative_date", function()
 		sleep_through_debounce()
 
 		-- NOTE: js buffers are not attached automatically
-		assert.are.equal(0, #extmarks_utils.get_all_extmarks(js_bufnr))
+		expect.equality(0, #extmarks_utils.get_all_extmarks(js_bufnr))
 		-- NOTE: markdown buffer has not been changed yet
 		extmarks_utils.expect_extmarks_to_match(expected_extmarks, extmarks_utils.get_all_extmarks(markdown_bufnr))
 
@@ -149,8 +148,8 @@ describe("nvim_relative_date", function()
 		sleep_through_debounce()
 
 		-- NOTE: js buffers are not attached automatically
-		assert.are.equal(0, #extmarks_utils.get_all_extmarks(js_bufnr))
+		expect.equality(0, #extmarks_utils.get_all_extmarks(js_bufnr))
 		-- NOTE: the plugin is disabled in the markdown buffer
-		assert.are.equal(0, #extmarks_utils.get_all_extmarks(markdown_bufnr))
+		expect.equality(0, #extmarks_utils.get_all_extmarks(markdown_bufnr))
 	end)
 end)

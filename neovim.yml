@@ -19,5 +19,3 @@ globals:
   after_each:
     args:
       - type: function
-  assert:
-    any: true

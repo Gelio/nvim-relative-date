@@ -39,16 +39,14 @@ function M.load(plugin, commit)
 end
 
 function M.setup()
-	-- Test files run in parallel, and their processes would compete for the same
-	-- swap files of unnamed buffers (E303)
 	vim.opt.swapfile = false
 	vim.cmd([[set runtimepath=$VIMRUNTIME]])
 	-- Neovim's bundled tree-sitter parsers, used by the default markdown ftplugin
 	vim.opt.runtimepath:append(vim.fn.fnamemodify(vim.env.VIMRUNTIME, ":h:h:h") .. "/lib/nvim")
 	vim.opt.runtimepath:append(M.root())
 	vim.opt.packpath = { M.root(".tests/site"), vim.env.VIMRUNTIME }
-	-- NOTE: plenary.nvim is no longer maintained, so there are no updates to follow
-	M.load("nvim-lua/plenary.nvim", "74b06c6c75e4eeb3108ec01852001636d85a932b")
+	-- v0.19.0
+	M.load("nvim-mini/mini.test", "e0ef84ad615f8348f451ee29b1d220cb93f6946c")
 	vim.env.XDG_CONFIG_HOME = M.root(".tests/config")
 	vim.env.XDG_DATA_HOME = M.root(".tests/data")
 	vim.env.XDG_STATE_HOME = M.root(".tests/state")
