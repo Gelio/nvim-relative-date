@@ -1,31 +1,59 @@
-# Inspired by
-# https://github.com/folke/lazy.nvim/blob/main/.github/workflows/ci.yml
-
 name: CI
 on:
   push:
+    branches: [main]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   tests:
+    name: Tests (Neovim ${{ matrix.neovim }})
+    runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest]
-    runs-on: ${{ matrix.os }}
+        # v0.10 is the oldest supported version (it added inline virtual text)
+        neovim: [v0.10.4, stable, nightly]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install Neovim
-        shell: bash
         run: |
-          mkdir -p /tmp/nvim
-          wget -q https://github.com/neovim/neovim/releases/download/nightly/nvim.appimage -O /tmp/nvim/nvim.appimage
-          cd /tmp/nvim
-          chmod a+x ./nvim.appimage
-          ./nvim.appimage --appimage-extract
-          echo "/tmp/nvim/squashfs-root/usr/bin/" >> $GITHUB_PATH
+          mkdir -p "$RUNNER_TEMP/nvim"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/neovim/neovim/releases/download/${{ matrix.neovim }}/nvim-linux-x86_64.tar.gz" \
+            --output "$RUNNER_TEMP/nvim.tar.gz"
+          tar -xzf "$RUNNER_TEMP/nvim.tar.gz" -C "$RUNNER_TEMP/nvim" --strip-components=1
+          echo "$RUNNER_TEMP/nvim/bin" >> "$GITHUB_PATH"
 
       - name: Run tests
         run: |
           nvim --version
           make test
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    env:
+      STYLUA_VERSION: v2.7.0
+      SELENE_VERSION: 0.33.0
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install StyLua and selene
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 3 --output stylua.zip \
+            "https://github.com/JohnnyMorganz/StyLua/releases/download/$STYLUA_VERSION/stylua-linux-x86_64.zip"
+          curl --fail --silent --show-error --location --retry 3 --output selene.zip \
+            "https://github.com/Kampfkarren/selene/releases/download/$SELENE_VERSION/selene-$SELENE_VERSION-linux.zip"
+          unzip -q stylua.zip -d bin
+          unzip -q selene.zip -d bin
+          chmod +x bin/stylua bin/selene
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Lint
+        run: make lint

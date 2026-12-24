@@ -15,8 +15,11 @@ In either case, make sure to follow these guidelines:
 
    I would also appreciate adding new tests for the functionalities you add.
 
-2. Use [StyLua](https://github.com/JohnnyMorganz/StyLua) for formatting Lua
-   code.
+2. Use [StyLua](https://github.com/JohnnyMorganz/StyLua) for formatting Lua code
+   and [selene](https://github.com/Kampfkarren/selene) for linting it.
+
+   Run `make lint` to check both.
+
 3. Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
    commit message format.
 
@@ -31,13 +34,20 @@ for more information about the APIs available in tests.
 Tests are stored in the [test](./test) directory. Their file structure matches
 the structure of the [lua](./lua) directory.
 
+Tests must not depend on the current date. Use
+[test/clock.lua](./test/clock.lua) to freeze the time.
+
 ## Running tests
 
 The easiest way to run tests is using `make`:
 
 ```sh
-make test_dev
+make test
 ```
+
+This downloads the test dependencies to `.tests/` and does not use your Neovim
+config. To run the tests using your own config instead (it needs to include
+plenary.nvim), use `make test_dev`.
 
 While working on a test, you can also run it with the following vim Ex command:
 
