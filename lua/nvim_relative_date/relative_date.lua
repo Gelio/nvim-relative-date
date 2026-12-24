@@ -41,15 +41,16 @@ function M.get_relative_date(current_date, target_date)
 		return "yesterday"
 	end
 
-	local beginning_of_current_week_yday = current_yday - (current_date.wday - 1)
-	if beginning_of_current_week_yday - 7 > target_yday then
-		-- Earlier than last week
-		return nil
-	elseif beginning_of_current_week_yday >= target_yday then
+	-- NOTE: weeks start on Monday, so Sunday (wday=1) is the last day of the week
+	local days_since_monday = (current_date.wday + 5) % 7
+	local current_monday_yday = current_yday - days_since_monday
+	local week_offset = math.floor((target_yday - current_monday_yday) / 7)
+
+	if week_offset == -1 then
 		return "last " .. weekdays[target_date.wday]
-	elseif beginning_of_current_week_yday + 7 >= target_yday then
+	elseif week_offset == 0 then
 		return weekdays[target_date.wday]
-	elseif beginning_of_current_week_yday + 14 >= target_yday then
+	elseif week_offset == 1 then
 		return "next " .. weekdays[target_date.wday]
 	end
 

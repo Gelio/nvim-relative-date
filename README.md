@@ -15,7 +15,7 @@ With nvim-relative-date:
 ## Detected relative dates
 
 - today, yesterday, tomorrow
-- days of last week, this week, next week
+- days of last week, this week, next week (weeks start on Monday)
 
 ## Installation
 

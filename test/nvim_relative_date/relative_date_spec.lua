@@ -102,4 +102,103 @@ describe("get_relative_date", function()
 			assert.are.equal("yesterday", relative_date.get_relative_date(current_date, target_date))
 		end)
 	end)
+
+	---@param year integer
+	---@param month integer
+	---@param day integer
+	---@return osdate
+	local function get_osdate(year, month, day)
+		return os.date("*t", os.time({ year = year, month = month, day = day })) --[[@as osdate]]
+	end
+
+	---@param current_date osdate
+	---@param first_offset integer Days from the current date
+	---@param last_offset integer Days from the current date
+	---@return (string | "-")[] relative_dates "-" when there is no relative date
+	local function get_relative_dates(current_date, first_offset, last_offset)
+		local relative_dates = {}
+		for offset = first_offset, last_offset do
+			local target_date = get_osdate(current_date.year, current_date.month, current_date.day + offset)
+			table.insert(relative_dates, relative_date.get_relative_date(current_date, target_date) or "-")
+		end
+		return relative_dates
+	end
+
+	describe("uses weeks that start on Monday", function()
+		it("when current date is Monday", function()
+			-- stylua: ignore
+			assert.are.same({
+				"-",
+				"last Monday", "last Tuesday", "last Wednesday", "last Thursday", "last Friday", "last Saturday", "yesterday",
+				"today", "tomorrow", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday",
+				"next Monday", "next Tuesday", "next Wednesday", "next Thursday", "next Friday", "next Saturday", "next Sunday",
+				"-",
+			}, get_relative_dates(get_osdate(2023, 10, 16), -8, 14))
+		end)
+
+		it("when current date is Friday", function()
+			-- stylua: ignore
+			assert.are.same({
+				"-",
+				"last Monday", "last Tuesday", "last Wednesday", "last Thursday", "last Friday", "last Saturday", "last Sunday",
+				"Monday", "Tuesday", "Wednesday", "yesterday", "today", "tomorrow", "Sunday",
+				"next Monday", "next Tuesday", "next Wednesday", "next Thursday", "next Friday", "next Saturday", "next Sunday",
+				"-",
+			}, get_relative_dates(get_osdate(2023, 10, 20), -12, 10))
+		end)
+
+		it("when current date is Sunday", function()
+			-- stylua: ignore
+			assert.are.same({
+				"-",
+				"last Monday", "last Tuesday", "last Wednesday", "last Thursday", "last Friday", "last Saturday", "last Sunday",
+				"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "yesterday", "today",
+				"tomorrow", "next Tuesday", "next Wednesday", "next Thursday", "next Friday", "next Saturday", "next Sunday",
+				"-",
+			}, get_relative_dates(get_osdate(2023, 10, 22), -14, 8))
+		end)
+	end)
+
+	it("never uses the same relative date for two different dates", function()
+		-- NOTE: includes year boundaries and a leap year
+		for day = 1, 3 * 365 do
+			local current_date = get_osdate(2023, 1, day)
+			local seen = {}
+			for _, label in ipairs(get_relative_dates(current_date, -21, 21)) do
+				assert.is_true(label == "-" or not seen[label], label)
+				seen[label] = true
+			end
+		end
+	end)
+
+	describe("around DST changes", function()
+		local original_tz = vim.env.TZ
+
+		after_each(function()
+			vim.env.TZ = original_tz
+		end)
+
+		-- NOTE: in Cairo and Santiago the clock changes at midnight
+		for timezone, date in pairs({
+			["Europe/Warsaw"] = { 2024, 3, 31 },
+			["America/New_York"] = { 2024, 11, 3 },
+			["Africa/Cairo"] = { 2024, 4, 26 },
+			["America/Santiago"] = { 2024, 9, 8 },
+		}) do
+			it("finds the neighboring dates in " .. timezone, function()
+				vim.env.TZ = timezone
+
+				for offset = -1, 1 do
+					for _, hour in ipairs({ 0, 1, 12, 23 }) do
+						local current_date = os.date(
+							"*t",
+							os.time({ year = date[1], month = date[2], day = date[3] + offset, hour = hour, min = 30 })
+						) --[[@as osdate]]
+
+						assert.are.same({ "yesterday", "today", "tomorrow" }, get_relative_dates(current_date, -1, 1))
+					end
+				end
+			end)
+		end
+	end)
 end)
