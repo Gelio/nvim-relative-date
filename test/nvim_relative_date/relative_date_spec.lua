@@ -114,17 +114,18 @@ describe("get_relative_date", function()
 	---@param current_date osdate
 	---@param first_offset integer Days from the current date
 	---@param last_offset integer Days from the current date
+	---@param week_start nvim_relative_date.WeekStart | nil
 	---@return (string | "-")[] relative_dates "-" when there is no relative date
-	local function get_relative_dates(current_date, first_offset, last_offset)
+	local function get_relative_dates(current_date, first_offset, last_offset, week_start)
 		local relative_dates = {}
 		for offset = first_offset, last_offset do
 			local target_date = get_osdate(current_date.year, current_date.month, current_date.day + offset)
-			table.insert(relative_dates, relative_date.get_relative_date(current_date, target_date) or "-")
+			table.insert(relative_dates, relative_date.get_relative_date(current_date, target_date, week_start) or "-")
 		end
 		return relative_dates
 	end
 
-	describe("uses weeks that start on Monday", function()
+	describe("uses weeks that start on Monday by default", function()
 		it("when current date is Monday", function()
 			-- stylua: ignore
 			assert.are.same({
@@ -159,14 +160,40 @@ describe("get_relative_date", function()
 		end)
 	end)
 
+	describe("uses weeks that start on Sunday", function()
+		it("when current date is Sunday", function()
+			-- stylua: ignore
+			assert.are.same({
+				"-",
+				"last Sunday", "last Monday", "last Tuesday", "last Wednesday", "last Thursday", "last Friday", "yesterday",
+				"today", "tomorrow", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+				"next Sunday", "next Monday", "next Tuesday", "next Wednesday", "next Thursday", "next Friday", "next Saturday",
+				"-",
+			}, get_relative_dates(get_osdate(2023, 10, 22), -8, 14, "sunday"))
+		end)
+
+		it("when current date is Saturday", function()
+			-- stylua: ignore
+			assert.are.same({
+				"-",
+				"last Sunday", "last Monday", "last Tuesday", "last Wednesday", "last Thursday", "last Friday", "last Saturday",
+				"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "yesterday", "today",
+				"tomorrow", "next Monday", "next Tuesday", "next Wednesday", "next Thursday", "next Friday", "next Saturday",
+				"-",
+			}, get_relative_dates(get_osdate(2023, 10, 21), -14, 8, "sunday"))
+		end)
+	end)
+
 	it("never uses the same relative date for two different dates", function()
 		-- NOTE: includes year boundaries and a leap year
-		for day = 1, 3 * 365 do
-			local current_date = get_osdate(2023, 1, day)
-			local seen = {}
-			for _, label in ipairs(get_relative_dates(current_date, -21, 21)) do
-				assert.is_true(label == "-" or not seen[label], label)
-				seen[label] = true
+		for _, week_start in ipairs({ "monday", "sunday" }) do
+			for day = 1, 3 * 365 do
+				local current_date = get_osdate(2023, 1, day)
+				local seen = {}
+				for _, label in ipairs(get_relative_dates(current_date, -21, 21, week_start)) do
+					assert.is_true(label == "-" or not seen[label], label)
+					seen[label] = true
+				end
 			end
 		end
 	end)

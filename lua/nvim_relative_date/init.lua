@@ -3,9 +3,13 @@ local M = {}
 local timers = require("nvim_relative_date.timers")
 local relative_date_buffer = require("nvim_relative_date.buffer")
 local relative_date_common = require("nvim_relative_date.common")
+local week_start = require("nvim_relative_date.week_start")
 
 ---@type nvim_relative_date.FullConfig
 local current_config = nil
+
+---@type nvim_relative_date.WeekStart
+local current_week_start = nil
 
 ---@param winid integer
 ---@return integer, integer
@@ -39,7 +43,8 @@ local function show_relative_dates(bufnr)
 			start_line,
 			end_line,
 			current_config.highlight_group,
-			current_osdate
+			current_osdate,
+			current_week_start
 		)
 	end
 end
@@ -119,11 +124,17 @@ end
 
 ---@param config nvim_relative_date.Config?
 function M.setup(config)
+	---@type nvim_relative_date.FullConfig
+	local new_config = vim.tbl_extend("force", require("nvim_relative_date.config").default, config or {})
+	-- NOTE: raises an error for invalid values, so do it before changing anything
+	local new_week_start = week_start.resolve(new_config.week_start)
+
 	if current_config ~= nil then
 		detach_all_buffers()
 	end
 
-	current_config = vim.tbl_extend("force", require("nvim_relative_date.config").default, config or {})
+	current_config = new_config
+	current_week_start = new_week_start
 
 	vim.api.nvim_create_autocmd("FileType", {
 		group = relative_date_common.augroup,

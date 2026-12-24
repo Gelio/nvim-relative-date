@@ -17,12 +17,15 @@
 ---The output of this function determines if the plugin should be
 ---attached to that buffer.
 ---@field should_attach_to_buffer (fun(bufnr: integer): boolean) | nil
+---First day of the week. `"auto"` uses the locale (`v:lc_time`).
+---@field week_start (nvim_relative_date.WeekStart | "auto") | nil
 
 ---@class nvim_relative_date.FullConfig
 ---@field debounce_ms integer
 ---@field highlight_group string
 ---@field filetypes string[]
 ---@field should_attach_to_buffer fun(bufnr: integer): boolean
+---@field week_start nvim_relative_date.WeekStart | "auto"
 
 ---@type nvim_relative_date.FullConfig
 local default_config = {
@@ -32,6 +35,7 @@ local default_config = {
 	should_attach_to_buffer = function(bufnr)
 		return vim.bo[bufnr].buftype == ""
 	end,
+	week_start = "auto",
 }
 
 return {

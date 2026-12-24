@@ -38,7 +38,8 @@ end
 ---@param end_line integer 1-based, inclusive
 ---@param highlight_group string Name of the highlight group to use
 ---@param current_osdate osdate
-function M.show_relative_dates_in_line_range(bufnr, start_line, end_line, highlight_group, current_osdate)
+---@param week_start nvim_relative_date.WeekStart | nil Defaults to "monday"
+function M.show_relative_dates_in_line_range(bufnr, start_line, end_line, highlight_group, current_osdate, week_start)
 	vim.api.nvim_buf_clear_namespace(bufnr, namespace_id, start_line - 1, end_line)
 
 	local visible_buffer_lines = vim.api.nvim_buf_get_lines(bufnr, start_line - 1, end_line, true)
@@ -65,7 +66,7 @@ function M.show_relative_dates_in_line_range(bufnr, start_line, end_line, highli
 			if target_relative_date == nil then
 				local target_date = parse_date(year_str, month_str, day_str)
 				target_relative_date = target_date ~= nil
-						and relative_date.get_relative_date(current_osdate, target_date)
+						and relative_date.get_relative_date(current_osdate, target_date, week_start)
 					or false
 				relative_date_cache[iso_date] = target_relative_date
 			end
