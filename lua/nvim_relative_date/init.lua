@@ -44,28 +44,53 @@ local function show_relative_dates(bufnr)
 	end
 end
 
----@type table<integer, (fun(bufid: integer): nil) | nil>
-local debounced_update_buffer_map = {}
+---@class nvim_relative_date.DebouncedUpdate
+---@field run fun(bufnr: integer): nil
+---@field cancel fun(): nil
 
----@param bufid integer
-local function debounced_show_relative_dates(bufid)
-	local debounced_update_buffer = debounced_update_buffer_map[bufid]
-	if debounced_update_buffer == nil then
-		debounced_update_buffer = timers.debounce(show_relative_dates, current_config.debounce_ms)
-		debounced_update_buffer_map[bufid] = debounced_update_buffer
+---@type table<integer, nvim_relative_date.DebouncedUpdate | nil>
+local debounced_updates = {}
+
+---@param bufnr integer
+local function debounced_show_relative_dates(bufnr)
+	local debounced_update = debounced_updates[bufnr]
+	if debounced_update == nil then
+		local run, cancel = timers.debounce(show_relative_dates, current_config.debounce_ms)
+		debounced_update = { run = run, cancel = cancel }
+		debounced_updates[bufnr] = debounced_update
 	end
 
-	debounced_update_buffer(bufid)
+	debounced_update.run(bufnr)
+end
+
+---@param bufnr integer
+local function discard_debounced_update(bufnr)
+	local debounced_update = debounced_updates[bufnr]
+	if debounced_update ~= nil then
+		debounced_update.cancel()
+		debounced_updates[bufnr] = nil
+	end
 end
 
 local function detach_all_buffers()
 	vim.api.nvim_clear_autocmds({ group = relative_date_common.augroup })
+
+	-- NOTE: includes buffers that are no longer attached, like deleted ones
+	for _, bufnr in ipairs(vim.tbl_keys(debounced_updates)) do
+		discard_debounced_update(bufnr)
+	end
 
 	for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
 		if vim.api.nvim_buf_is_valid(bufnr) and relative_date_buffer.is_attached(bufnr) then
 			relative_date_buffer.detach(bufnr)
 		end
 	end
+end
+
+---@param bufnr integer
+---@return integer
+local function resolve_bufnr(bufnr)
+	return bufnr == 0 and vim.api.nvim_get_current_buf() or bufnr
 end
 
 local function create_user_commands()
@@ -75,7 +100,7 @@ local function create_user_commands()
 
 	vim.api.nvim_create_user_command("RelativeDateDetach", function()
 		M.detach_buffer(vim.api.nvim_get_current_buf())
-	end, { desc = "Detach nvim-relative-date to the current buffer" })
+	end, { desc = "Detach nvim-relative-date from the current buffer" })
 
 	vim.api.nvim_create_user_command("RelativeDateToggle", function()
 		M.toggle_buffer(vim.api.nvim_get_current_buf())
@@ -105,22 +130,37 @@ function M.setup(config)
 	create_user_commands()
 end
 
----@param bufnr integer
+---@param bufnr integer 0 for the current buffer
 function M.attach_buffer(bufnr)
+	bufnr = resolve_bufnr(bufnr)
+
 	relative_date_buffer.attach({
 		bufnr = bufnr,
 		debounced_invalidate_buffer = debounced_show_relative_dates,
 		invalidate_buffer = show_relative_dates,
 	})
+
+	vim.api.nvim_create_autocmd("BufWipeout", {
+		group = relative_date_common.augroup,
+		buffer = bufnr,
+		callback = function()
+			discard_debounced_update(bufnr)
+		end,
+	})
 end
 
----@param bufnr integer
+---@param bufnr integer 0 for the current buffer
 function M.detach_buffer(bufnr)
+	bufnr = resolve_bufnr(bufnr)
+
+	discard_debounced_update(bufnr)
 	relative_date_buffer.detach(bufnr)
 end
 
----@param bufnr integer
+---@param bufnr integer 0 for the current buffer
 function M.toggle_buffer(bufnr)
+	bufnr = resolve_bufnr(bufnr)
+
 	if relative_date_buffer.is_attached(bufnr) then
 		M.detach_buffer(bufnr)
 	else
