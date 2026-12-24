@@ -39,6 +39,9 @@ function M.load(plugin, commit)
 end
 
 function M.setup()
+	-- Test files run in parallel, and their processes would compete for the same
+	-- swap files of unnamed buffers (E303)
+	vim.opt.swapfile = false
 	vim.cmd([[set runtimepath=$VIMRUNTIME]])
 	-- Neovim's bundled tree-sitter parsers, used by the default markdown ftplugin
 	vim.opt.runtimepath:append(vim.fn.fnamemodify(vim.env.VIMRUNTIME, ":h:h:h") .. "/lib/nvim")
