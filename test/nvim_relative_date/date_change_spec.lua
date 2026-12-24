@@ -1,3 +1,4 @@
+local expect = require("mini.test").expect
 local clock = require("test.clock")
 local extmarks_utils = require("test.nvim_relative_date.relative_date_extmarks_utils")
 local nvim_relative_date = require("nvim_relative_date")
@@ -37,15 +38,15 @@ describe("when the date changes", function()
 		vim.api.nvim_buf_set_lines(other_bufnr, 0, -1, true, lines)
 		vim.api.nvim_win_set_buf(0, other_bufnr)
 
-		assert.are.same({ " (today)", " (tomorrow)" }, get_labels(attached_bufnr))
+		expect.equality({ " (today)", " (tomorrow)" }, get_labels(attached_bufnr))
 
 		clock.freeze(after_midnight)
 		vim.wait(3000, function()
 			return get_labels(attached_bufnr)[1] ~= " (today)"
 		end)
 
-		assert.are.same({ " (yesterday)", " (today)" }, get_labels(attached_bufnr))
-		assert.are.same({}, get_labels(other_bufnr))
+		expect.equality({ " (yesterday)", " (today)" }, get_labels(attached_bufnr))
+		expect.equality({}, get_labels(other_bufnr))
 	end)
 
 	it("calls the callback once per date change", function()
@@ -56,13 +57,13 @@ describe("when the date changes", function()
 
 		-- NOTE: the timer can run slightly early compared to the clock
 		vim.wait(1200)
-		assert.are.equal(0, calls_count)
+		expect.equality(0, calls_count)
 
 		clock.freeze(after_midnight)
 		vim.wait(2500)
 		stop()
 
-		assert.are.equal(1, calls_count)
+		expect.equality(1, calls_count)
 	end)
 
 	it("does not call the callback after stopping", function()
@@ -76,6 +77,6 @@ describe("when the date changes", function()
 		clock.freeze(after_midnight)
 		vim.wait(1500)
 
-		assert.are.equal(0, calls_count)
+		expect.equality(0, calls_count)
 	end)
 end)

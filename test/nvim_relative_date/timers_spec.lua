@@ -1,3 +1,4 @@
+local expect = require("mini.test").expect
 local timers = require("nvim_relative_date.timers")
 
 describe("debounce", function()
@@ -9,10 +10,10 @@ describe("debounce", function()
 
 		debounced("a", 1)
 		debounced("b", 2)
-		assert.are.same({}, calls)
+		expect.equality({}, calls)
 
 		vim.wait(60)
-		assert.are.same({ { "b", 2 } }, calls)
+		expect.equality({ { "b", 2 } }, calls)
 	end)
 
 	it("can be called again after the callback ran", function()
@@ -26,6 +27,6 @@ describe("debounce", function()
 		debounced()
 		vim.wait(50)
 
-		assert.are.equal(2, calls_count)
+		expect.equality(2, calls_count)
 	end)
 end)

@@ -25,11 +25,9 @@ In either case, make sure to follow these guidelines:
 
 ## Tests
 
-Tests are run using
-[plenary.nvim's test harness](https://github.com/nvim-lua/plenary.nvim#plenarytest_harness).
-See
-[their testing guide](https://github.com/nvim-lua/plenary.nvim/blob/master/TESTS_README.md)
-for more information about the APIs available in tests.
+Tests are run using [mini.test](https://github.com/nvim-mini/mini.test), with
+its emulation of busted (`describe`, `it`, `before_each`, `after_each`). For
+assertions, use `expect` from `require("mini.test")`.
 
 Tests are stored in the [test](./test) directory. Their file structure matches
 the structure of the [lua](./lua) directory.
@@ -46,11 +44,10 @@ make test
 ```
 
 This downloads the test dependencies to `.tests/` and does not use your Neovim
-config. To run the tests using your own config instead (it needs to include
-plenary.nvim), use `make test_dev`.
+config.
 
-While working on a test, you can also run it with the following vim Ex command:
+To run a single test file, use:
 
-```raw
-:PlenaryBustedFile %
+```sh
+make test TEST_FILE=test/nvim_relative_date/relative_date_spec.lua
 ```

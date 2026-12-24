@@ -1,3 +1,4 @@
+local expect = require("mini.test").expect
 local clock = require("test.clock")
 local extmarks_utils = require("test.nvim_relative_date.relative_date_extmarks_utils")
 local nvim_relative_date = require("nvim_relative_date")
@@ -21,7 +22,7 @@ describe("from_locale", function()
 		["English_United States.1252"] = "monday",
 	}) do
 		it(string.format("returns %s for %q", expected, locale), function()
-			assert.are.equal(expected, week_start.from_locale(locale))
+			expect.equality(expected, week_start.from_locale(locale))
 		end)
 	end
 end)
@@ -50,20 +51,20 @@ describe("week_start option", function()
 	end
 
 	it("sets the first day of the week", function()
-		assert.are.equal(" (next Friday)", get_friday_label({ week_start = "monday" }))
-		assert.are.equal(" (Friday)", get_friday_label({ week_start = "sunday" }))
+		expect.equality(" (next Friday)", get_friday_label({ week_start = "monday" }))
+		expect.equality(" (Friday)", get_friday_label({ week_start = "sunday" }))
 	end)
 
 	it("uses the locale by default", function()
 		local expected = week_start.from_locale(vim.v.lc_time) == "sunday" and " (Friday)" or " (next Friday)"
 
-		assert.are.equal(expected, get_friday_label({}))
+		expect.equality(expected, get_friday_label({}))
 	end)
 
 	it("rejects invalid values", function()
 		local ok, message = pcall(nvim_relative_date.setup, { week_start = "tuesday" })
 
-		assert.is_false(ok)
-		assert.is_truthy(message:find('invalid week_start: "tuesday"', 1, true))
+		expect.equality(false, ok)
+		expect.equality(true, vim.startswith(message, 'nvim-relative-date: invalid week_start: "tuesday"'))
 	end)
 end)

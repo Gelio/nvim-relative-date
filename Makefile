@@ -1,14 +1,11 @@
+# Run a single test file using `make test TEST_FILE=test/path/to_spec.lua`
 .PHONY: test
 test:
-	nvim --headless -u test/init.lua -c "PlenaryBustedDirectory test/ {minimal_init = 'test/init.lua'}"
+	TEST_FILE="$(TEST_FILE)" nvim --headless --noplugin -u test/init.lua -c "luafile test/run.lua"
 
 .PHONY: test_clean
 test_clean:
 	rm .tests -rf
-
-.PHONY: test_dev
-test_dev:
-	nvim --headless -c "PlenaryBustedDirectory test/"
 
 .PHONY: lint
 lint:

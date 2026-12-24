@@ -1,3 +1,4 @@
+local expect = require("mini.test").expect
 local M = {}
 
 local text_relative_date_line_prefix = "RD:"
@@ -47,7 +48,7 @@ end
 ---@param expected_extmarks RelativeDateExtmark[]
 ---@param extmarks table[]
 function M.expect_extmarks_to_match(expected_extmarks, extmarks)
-	assert.are.same(
+	expect.equality(
 		expected_extmarks,
 		vim.tbl_map(function(extmark)
 			---@type RelativeDateExtmark
